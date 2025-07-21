@@ -1,0 +1,17 @@
+{
+  "name": "diplom",
+  "version": "1.0.0",
+  "main": "test.js",
+  "scripts": {
+    "test": "mocha --timeout 10000 --require utils/hooks.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "chai": "^5.2.1",
+    "chromedriver": "^138.0.1",
+    "mocha": "^11.7.1",
+    "selenium-webdriver": "^4.34.0"
+  }
+}
