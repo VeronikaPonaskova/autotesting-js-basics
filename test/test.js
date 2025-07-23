@@ -8,17 +8,22 @@ describe.only("тестирование главной страницы", functi
   const searchsubmitLocator = By.css(".searchsubmit");
   const resultTitleLocator = By.css(".entry-title.ak-container");
   const basketLocator = By.css("#menu-item-29");
-  const allProductsInFooterLocator = By.css(".page_item.page-item-33 a"); //нужно добираться к ссылке 'a'? или только к 'li'
-  const allProductsTitleLocator = By.css(".entry-title.ak-container");
+  const allProductsInFooterLocator = By.css("li.page_item.page-item-33 a");
   const sectionProductsLocator = By.css(".caption.wow.fadeIn");
   const titleSectionLocator = By.css(".entry-title.ak-container");
-  const saleSectionProductLocator = By.css('.woocommerce-breadcrumb.accesspress-breadcrumb span'); // заголовок на странице с товаром
-  const saleProductLocator = By.css(
-    ".span3.wow.flipInY.slick-slide.slick-active"
-  ); // карточка 1-го акционного товара
-  const saleProductTitleLocator = By.css(
-    ".span3.wow.flipInY.slick-slide.slick-active h3"
-  ); // заголовок товара в карточке товара
+  // const saleSectionProductLocator = By.css(
+  //   ".woocommerce-breadcrumb.accesspress-breadcrumb span"
+  // ); // заголовок на странице с товаром
+  // const saleProductLocator = By.css(
+  //   ".span3.wow.flipInY.slick-slide.slick-active"
+  // ); // карточка 1-го акционного товара
+  // const saleProductTitleLocator = By.css(
+  //   ".span3.wow.flipInY.slick-slide.slick-active h3"
+  // ); // заголовок товара в карточке товара
+
+  const firstSaleCard = By.css(
+    "section#sale .products li.product:first-child a.woocommerce-LoopProduct-link"
+  );
 
   it.skip("поиск товаров через строку поиска", async function () {
     const testURL = "https://intershop5.skillbox.ru/";
@@ -62,33 +67,27 @@ describe.only("тестирование главной страницы", functi
 
   it.skip("переход в раздел 'все товары' через навигацию в футере", async function () {
     // ошибка
-    const testURL = "https://intershop5.skillbox.ru/";
-    await driver.get(testURL);
+    await driver.get("https://intershop5.skillbox.ru/");
+
+    const footerLink = await driver.findElement(allProductsInFooterLocator);
 
     // скролл
     await driver.executeScript(
-      "arguments[0].scrollIntoView(true)",
-      await driver.findElement(allProductsTitleLocator)
+      "arguments[0].scrollIntoView({block:'center'})",
+      footerLink
     );
-    const footerLink = await driver
-      .findElement(allProductsInFooterLocator)
-      .click();
+
+    await footerLink.click();
 
     // ожидание загрузки страницы
-    await waitForUrl("https://intershop5.skillbox.ru/shop/", 15000);
+    await waitForUrl(/\/shop\/$/, 10000);
 
-    //отображение страницы с найденными товарами
-    expect(await driver.getCurrentUrl()).to.be.equal(
-      "https://intershop5.skillbox.ru/shop/"
-    );
     //отображение заголовка
-    const actualTitle = await driver
-      .findElement(allProductsTitleLocator)
-      .getText();
-    expect(await actualTitle.toLocaleLowerCase()).to.equal(
-      "Все товары".toLocaleLowerCase()
+    const actualTitle = await driver.findElement(
+      By.css(".entry-title.ak-container").getText()
     );
-  });
+    expect(actualTitle.toLocaleLowerCase()).to.equal("все товары");
+  }); // ошибка
 
   it.skip("переход в категорию товаров 'книги' с главной страницы", async function () {
     const testURL = "https://intershop5.skillbox.ru/";
@@ -116,33 +115,27 @@ describe.only("тестирование главной страницы", functi
   });
 
   it("выбор товара из раздела 'распродажа'", async function () {
-    const testURL = "https://intershop5.skillbox.ru/";
-    await driver.get(testURL);
-    
+    await driver.get("https://intershop5.skillbox.ru/");
+
+    const saleAnchor = await driver.findElement(firstSaleCard);
+    const expectedHref = await saleAnchor.getAttribute("href");
+    const expectedTitle = await saleAnchor.findElement(By.css("h3")).getText();
+
     // скролл
     await driver.executeScript(
-      "arguments[0].scrollIntoView(true)",
-      await driver.findElement(saleProductLocator)
+      "arguments[0].scrollIntoView({block:'center'})",
+      saleAnchor
     );
-    const saleProducts = await driver.findElement(saleProductLocator).click();
+    await saleAnchor.click();
 
     // ожидание загрузки страницы
-    await waitForUrl(
-      "https://intershop5.skillbox.ru/product/gibson-les-paul-studio-2018-vintage-sunburst/"
-    );
+    await waitForUrl(expectedHref, 10000);
 
-    //отображение страницы с первым акционным товаром с главной страницы
-    expect(await driver.getCurrentUrl()).to.be.equal(
-      "https://intershop5.skillbox.ru/product/gibson-les-paul-studio-2018-vintage-sunburst/"
-    );
+    const breadcrumbTitle = await driver.findElement(
+        By.css(".woocommerce-breadcrumb.accesspress-breadcrumb span")
+      ).getText();
 
-    //отображение заголовка
-    const saleProductTitle = await driver
-      .findElement(saleProductTitleLocator)
-      .getText();
-    const actualTitle = await driver.findElement(saleSectionProductLocator).getText();
-    expect(await actualTitle.toLocaleLowerCase()).to.equal(
-      `${saleProductTitle}`.toLocaleLowerCase()
-    );
-  });// ошибка
-});
+    expect(breadcrumbTitle.toLowerCase()).to.equal(expectedTitle.toLowerCase());
+  }); // ошибка
+
+ });
