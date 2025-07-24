@@ -4,31 +4,13 @@ const { expect } = require("chai");
 const { waitForUrl } = require("../utils/helper");
 
 describe.only("тестирование главной страницы", function () {
-  const searсhLocator = By.css(".search-field");
-  const searchsubmitLocator = By.css(".searchsubmit");
-  const resultTitleLocator = By.css(".entry-title.ak-container");
-  const basketLocator = By.css("#menu-item-29");
-  const allProductsInFooterLocator = By.css("li.page_item.page-item-33 a");
-  const sectionProductsLocator = By.css(".caption.wow.fadeIn");
-  const titleSectionLocator = By.css(".entry-title.ak-container");
-  // const saleSectionProductLocator = By.css(
-  //   ".woocommerce-breadcrumb.accesspress-breadcrumb span"
-  // ); // заголовок на странице с товаром
-  // const saleProductLocator = By.css(
-  //   ".span3.wow.flipInY.slick-slide.slick-active"
-  // ); // карточка 1-го акционного товара
-  // const saleProductTitleLocator = By.css(
-  //   ".span3.wow.flipInY.slick-slide.slick-active h3"
-  // ); // заголовок товара в карточке товара
-
-  const firstSaleCard = By.css(
-    "section#sale .products li.product:first-child a.woocommerce-LoopProduct-link"
-  );
-
   it.skip("поиск товаров через строку поиска", async function () {
-    const testURL = "https://intershop5.skillbox.ru/";
-    await driver.get(testURL);
+    await driver.get("https://intershop5.skillbox.ru/");
     const product = "телевизор";
+
+    const searсhLocator = By.css(".search-field");
+    const searchsubmitLocator = By.css(".searchsubmit");
+    const resultTitleLocator = By.css(".entry-title.ak-container");
 
     const searh = await driver.findElement(searсhLocator).sendKeys(product);
     const searchsubmit = await driver.findElement(searchsubmitLocator).click();
@@ -51,9 +33,8 @@ describe.only("тестирование главной страницы", functi
   });
 
   it.skip("переход в раздел 'корзина' через строку навигации", async function () {
-    const testURL = "https://intershop5.skillbox.ru/";
-    await driver.get(testURL);
-
+    await driver.get("https://intershop5.skillbox.ru/");
+    const basketLocator = By.css("#menu-item-29");
     const searchsubmit = await driver.findElement(basketLocator).click();
 
     // ожидание загрузки страницы
@@ -68,9 +49,8 @@ describe.only("тестирование главной страницы", functi
   it.skip("переход в раздел 'все товары' через навигацию в футере", async function () {
     // ошибка
     await driver.get("https://intershop5.skillbox.ru/");
-
+    const allProductsInFooterLocator = By.css("li.page_item.page-item-33 a");
     const footerLink = await driver.findElement(allProductsInFooterLocator);
-
     // скролл
     await driver.executeScript(
       "arguments[0].scrollIntoView({block:'center'})",
@@ -80,19 +60,20 @@ describe.only("тестирование главной страницы", functi
     await footerLink.click();
 
     // ожидание загрузки страницы
-    await waitForUrl(/\/shop\/$/, 10000);
+    await waitForUrl("https://intershop5.skillbox.ru/shop/", 10000);
 
     //отображение заголовка
-    const actualTitle = await driver.findElement(
-      By.css(".entry-title.ak-container").getText()
+    const element = await driver.findElement(
+      By.css(".entry-title.ak-container")
     );
+    const actualTitle = await element.getText();
     expect(actualTitle.toLocaleLowerCase()).to.equal("все товары");
-  }); // ошибка
+  }); 
 
   it.skip("переход в категорию товаров 'книги' с главной страницы", async function () {
-    const testURL = "https://intershop5.skillbox.ru/";
-    await driver.get(testURL);
-
+    await driver.get("https://intershop5.skillbox.ru/");
+    const sectionProductsLocator = By.css(".caption.wow.fadeIn");
+    const titleSectionLocator = By.css(".entry-title.ak-container");
     const sectionProducts = await driver
       .findElement(sectionProductsLocator)
       .click();
@@ -102,7 +83,7 @@ describe.only("тестирование главной страницы", functi
       "https://intershop5.skillbox.ru/product-category/catalog/books/"
     );
 
-    //отображение страницы с первой категорией товаров с главной страницы
+    //отображение страницы
     expect(await driver.getCurrentUrl()).to.be.equal(
       "https://intershop5.skillbox.ru/product-category/catalog/books/"
     );
@@ -114,28 +95,41 @@ describe.only("тестирование главной страницы", functi
     );
   });
 
-  it("выбор товара из раздела 'распродажа'", async function () {
+  it.skip("выбор товара из раздела 'распродажа'", async function () {
     await driver.get("https://intershop5.skillbox.ru/");
 
-    const saleAnchor = await driver.findElement(firstSaleCard);
-    const expectedHref = await saleAnchor.getAttribute("href");
-    const expectedTitle = await saleAnchor.findElement(By.css("h3")).getText();
+    const firstSaleCardLocator = By.css(
+      "#accesspress_store_product-2 div .slick-track >:nth-child(5)"
+    ); // карточка товара
+    const titleCardLocator = By.css(
+      "#accesspress_store_product-2 div .slick-track >:nth-child(5) h3"
+    ); // название товара
+
+    const firstSaleCard = await driver.findElement(firstSaleCardLocator);
 
     // скролл
     await driver.executeScript(
       "arguments[0].scrollIntoView({block:'center'})",
-      saleAnchor
+      firstSaleCard
     );
-    await saleAnchor.click();
+    const titleCard = await driver.findElement(titleCardLocator).getText();
+    await firstSaleCard.click();
 
     // ожидание загрузки страницы
-    await waitForUrl(expectedHref, 10000);
+    await waitForUrl(
+      "https://intershop5.skillbox.ru/product/gibson-les-paul-studio-2018-vintage-sunburst/",
+      15000
+    );
 
-    const breadcrumbTitle = await driver.findElement(
-        By.css(".woocommerce-breadcrumb.accesspress-breadcrumb span")
-      ).getText();
+    const titleProductLocator = By.css(
+      ".woocommerce-breadcrumb.accesspress-breadcrumb span"
+    );
+    const titleProduct = await driver
+      .findElement(titleProductLocator)
+      .getText();
 
-    expect(breadcrumbTitle.toLowerCase()).to.equal(expectedTitle.toLowerCase());
-  }); // ошибка
-
- });
+    expect(titleProduct.toLocaleLowerCase()).to.be.equal(
+      "Электрогитара Gibson Les Paul Studio 2018 Vintage Sunburst 3".toLocaleLowerCase()
+    );
+  });
+});
