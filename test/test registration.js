@@ -40,15 +40,15 @@ describe.only("тестирование авторизации и регистр
     const registerButton = await driver.findElement(registerButtonLocator);
     registerButton.click();
 
-     await waitForUrl("https://intershop5.skillbox.ru/"); // ожидание входа !!!!!!
+     await waitForUrl("https://intershop5.skillbox.ru/my-account/"); // ожидание входа 
   });
 
-  it.skip("ввод валидных данных для авторизации", async function () {
+  it("ввод валидных данных для авторизации", async function () {
     await driver.get("https://intershop5.skillbox.ru/");
 
-    const name = "Клавдия";
+    const name = "alexr";
     const password = "1234";
-    const email = "klava@mail.ru";
+    const email = "alexr@mail.ru";
 
     const loginButtonMainLocator = By.css("a.account"); // кнопка входа
     const loginButtonMain = await driver.findElement(loginButtonMainLocator);
@@ -67,6 +67,6 @@ describe.only("тестирование авторизации и регистр
     const loginButton = await driver.findElement(loginButtonLocator);
     loginButton.click();
 
-    await waitForUrl("https://intershop5.skillbox.ru/"); // ожидание входа !!!!!
+    await waitForUrl("https://intershop5.skillbox.ru/my-account/"); // ожидание входа 
   });
 });
