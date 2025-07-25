@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "test.js",
   "scripts": {
-    "test": "mocha --timeout 10000 --require utils/hooks.js"
+    "test": "mocha --timeout 30000 --require utils/hooks.js"
   },
   "author": "",
   "license": "ISC",

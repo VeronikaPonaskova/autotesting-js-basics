@@ -5,13 +5,12 @@ const { waitForUrl } = require("../utils/helper");
 
 describe.only("тестирование корзины", function () {
   it("оформление заказа", async function () {
-    //  вход в аккаунт
-    const name = "alexr";
-    const password = "1234";
-    // const email = "alexr@mail.ru";
-
     await driver.get("https://intershop5.skillbox.ru/");
 
+    //  вход в аккаунт
+    const name = "alexr";
+    const password = "1qw23er4";
+    const email = "alexr@mail.ru";
     const loginButtonMainLocator = By.css("a.account"); // кнопка входа
     const loginButtonMain = await driver.findElement(loginButtonMainLocator);
     await loginButtonMain.click();
@@ -24,7 +23,7 @@ describe.only("тестирование корзины", function () {
 
     const input1Name = await driver
       .findElement(inputName1Locator)
-      .sendKeys(name); // ввод имени
+      .sendKeys(email); // ввод имени
     const inputPassword = await driver
       .findElement(inputPasswordLocator)
       .sendKeys(password); // ввод пароля
@@ -42,6 +41,7 @@ describe.only("тестирование корзины", function () {
 
     // добавление товара
     const tabletsLocator = By.css(".promo-product1.clearfix>:nth-child(2)");
+    await driver.wait(until.elementLocated(tabletsLocator), 15000);
     const tablets = await driver.findElement(tabletsLocator);
     await tablets.click();
 
@@ -50,10 +50,16 @@ describe.only("тестирование корзины", function () {
     );
 
     const toCartLocator = By.css(
-      ".products.columns-4>:nth-child(2) [data-quantity='1']"
+      "div .products.columns-4>:nth-child(2) [data-quantity='1']"
     ); //найти карточку товара
+    await driver.wait(until.elementLocated(toCartLocator), 15000);
     const addtoCart = await driver.findElement(toCartLocator); // найти кнопку "в корзину"
     await addtoCart.click(); // нажать на "В корзину"
+
+    const buttonMoreLocator = By.css(".added_to_cart.wc-forward");
+    await driver.wait(until.elementLocated(buttonMoreLocator), 15000);
+    await driver.wait(until.elementLocated(buttonMoreLocator), 15000); // ожидание появления элемента 'подробнее'
+
     const cartLocator = By.css("#menu-item-29 a"); // найти раздел "корзина"
     const add = await driver.findElement(cartLocator);
     await add.click(); // перейти в корзину
@@ -68,13 +74,12 @@ describe.only("тестирование корзины", function () {
 
     const inputNameLocator = By.css("#billing_first_name"); // инпут ввода имени
     const inputLastNameLocator = By.css("#billing_last_name"); // инпут ввода фамилии
-    // const inputCountryLocator = By.css("#select2-billing_country-container"); // инпут ввода страны
     const inputStreetLocator = By.css("#billing_address_1"); // инпут ввода улицы
     const inputCityLocator = By.css("#billing_city"); // инпут ввода города
     const inputStateLocator = By.css("#billing_state"); // инпут ввода области
     const inputPostcodetLocator = By.css("#billing_postcode"); // инпут ввода индекса
     const inputPhoneLocator = By.css("#billing_phone"); // инпут ввода телефона
-    const orderCartLocator = By.css("#place_order"); // инпут ввода телефона
+    const orderCartLocator = By.css("#place_order"); // кнопка оформить
 
     const inputName = await driver
       .findElement(inputNameLocator)
@@ -96,9 +101,13 @@ describe.only("тестирование корзины", function () {
       .sendKeys("251225");
     const inputPhone = await driver
       .findElement(inputPhoneLocator)
-      .sendKeys("572584656");
+      .sendKeys("45365765533");
 
     const orderCart = await driver.findElement(orderCartLocator);
     await orderCart.click();
+
+    const blockOrderLocator = By.css("div.inner");
+    const elements = await driver.findElements(blockOrderLocator);
+    expect(elements.length).to.be.greaterThan(0);
   });
 });
