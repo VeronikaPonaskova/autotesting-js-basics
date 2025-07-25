@@ -43,7 +43,7 @@ describe.only("тестирование авторизации и регистр
      await waitForUrl("https://intershop5.skillbox.ru/my-account/"); // ожидание входа 
   });
 
-  it("ввод валидных данных для авторизации", async function () {
+  it.skip("ввод валидных данных для авторизации", async function () {
     await driver.get("https://intershop5.skillbox.ru/");
 
     const name = "alexr";

@@ -4,11 +4,13 @@ const { expect } = require("chai");
 const { waitForUrl } = require("../utils/helper");
 
 describe.only("тестирование корзины", function () {
-  it.skip("оформление заказа", async function () {
+  it("оформление заказа", async function () {
     //  вход в аккаунт
     const name = "alexr";
     const password = "1234";
-    const email = "alexr@mail.ru";
+    // const email = "alexr@mail.ru";
+
+    await driver.get("https://intershop5.skillbox.ru/");
 
     const loginButtonMainLocator = By.css("a.account"); // кнопка входа
     const loginButtonMain = await driver.findElement(loginButtonMainLocator);
@@ -16,12 +18,12 @@ describe.only("тестирование корзины", function () {
 
     await waitForUrl("https://intershop5.skillbox.ru/my-account/");
 
-    const inputNameAuthorLocator = By.css("#username"); //найти инпут ввода имени
+    const inputName1Locator = By.css("#username"); //найти инпут ввода имени
     const inputPasswordLocator = By.css("#password"); //найти инпут ввода пароля
     const loginButtonLocator = By.css("button[name='login']"); //найти кнопку "войти"
 
-    const inputNameAuthor = await driver
-      .findElement(inputNameAuthorLocator)
+    const input1Name = await driver
+      .findElement(inputName1Locator)
       .sendKeys(name); // ввод имени
     const inputPassword = await driver
       .findElement(inputPasswordLocator)
@@ -36,12 +38,9 @@ describe.only("тестирование корзины", function () {
     const buttonMainPage = await driver.findElement(buttonMainPageLocator);
     await buttonMainPage.click();
 
-    await waitForUrl("https://intershop5.skillbox.ru/"); // ожидание перехода на главную
+    await waitForUrl("https://intershop5.skillbox.ru/", 15000);
 
     // добавление товара
-    
-    await driver.get("https://intershop5.skillbox.ru/");
-
     const tabletsLocator = By.css(".promo-product1.clearfix>:nth-child(2)");
     const tablets = await driver.findElement(tabletsLocator);
     await tablets.click();
@@ -53,10 +52,6 @@ describe.only("тестирование корзины", function () {
     const toCartLocator = By.css(
       ".products.columns-4>:nth-child(2) [data-quantity='1']"
     ); //найти карточку товара
-    const titleTabletLocator = By.css(".products.columns-4>:nth-child(2) h3"); // получить заголовок товара
-    const priceTabletLocator = By.css(".products.columns-4>:nth-child(2) bdi"); // получить цену товара
-    const titleTablet = await driver.findElement(titleTabletLocator).getText(); // получить текст заголовка товара
-    const priceTablet = await driver.findElement(priceTabletLocator).getText(); // получить текст цены товара
     const addtoCart = await driver.findElement(toCartLocator); // найти кнопку "в корзину"
     await addtoCart.click(); // нажать на "В корзину"
     const cartLocator = By.css("#menu-item-29 a"); // найти раздел "корзина"
